@@ -119,6 +119,9 @@ namespace CCL.GTAIV.Extensions
             if (*(ushort*)(pThis + 0x44) == 1) // WORD comparison
             {
                 int pointer = *(int*)(pThis + 0x40); // Dereference address at offset 0x40
+                if (pointer == 0) // Animation data not (or no longer) loaded: reading pointer+0xC crashed
+                    return 0.0f;
+
                 return *(float*)(pointer + 0xC) * v2; // Multiply value at pointer+0xC by current time
             }
             else

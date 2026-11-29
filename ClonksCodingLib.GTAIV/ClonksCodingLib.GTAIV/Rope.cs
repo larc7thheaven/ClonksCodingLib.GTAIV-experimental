@@ -317,12 +317,31 @@ namespace CCL.GTAIV
             CurrentDeploymentState = RopeDeploymentState.Undeploying;
         }
 
+        // Reads a rope object's position through its handle: the game may have deleted the object, and then the cached
+        // IVObject points at freed memory (which ropeObjects[..].Matrix.Pos used to read every frame)
+        private static bool TryGetRopeObjectPos(int handle, out Vector3 pos)
+        {
+            if (!DOES_OBJECT_EXIST(handle))
+            {
+                pos = Vector3.Zero;
+                return false;
+            }
+
+            GET_OBJECT_COORDINATES(handle, out pos);
+            return true;
+        }
+
         /// <summary>
         /// Processes all the rope logic like movement, animation and wind effect.
         /// </summary>
         /// <param name="overridePos">If you want to override the position the rope was originally created at you can do this here.</param>
         public void Process(Vector3 overridePos = default)
         {
+            // A deleted rope (or one whose creation failed half way) has no objects: the deployment checks below index
+            // the last rope object and threw ArgumentOutOfRangeException in the calling script every frame
+            if (ropeObjects == null || ropeObjects.Count == 0)
+                return;
+
             // If rope is attached somewhere then get the position of the attached object
             if (IsAttached)
             {
@@ -381,8 +400,8 @@ namespace CCL.GTAIV
             {
                 int ropeHandle = ropeObjectHandles[i];
 
-                if (ShowRopePoints)
-                    DRAW_CORONA(ropeObjects[i].Matrix.Pos, 40f, 0, 0, Color.Red);
+                if (ShowRopePoints && TryGetRopeObjectPos(ropeHandle, out Vector3 pointPos))
+                    DRAW_CORONA(pointPos, 40f, 0, 0, Color.Red);
 
                 // Add a swinging in wind effect
                 float windOffsetX = windSin * i * WindAmplitude;
@@ -420,7 +439,7 @@ namespace CCL.GTAIV
                         // Check if last rope object reached its target pos
                         Vector3 targetPosition = new Vector3(firstRopePos.X, firstRopePos.Y, (firstRopePos.Z - RopeModelSize.Z) - RopeModelSize.Z * (ropeObjects.Count - 1)) + AttachOffset;
 
-                        if (Vector3.Distance(ropeObjects[ropeObjects.Count - 1].Matrix.Pos, targetPosition) <= 0.15f)
+                        if (TryGetRopeObjectPos(ropeObjectHandles[ropeObjectHandles.Count - 1], out Vector3 lastPos) && Vector3.Distance(lastPos, targetPosition) <= 0.15f)
                             CurrentDeploymentState = RopeDeploymentState.Deployed;
                     }
                     break;
@@ -429,7 +448,7 @@ namespace CCL.GTAIV
                         // Check if last rope object reached its target pos
                         Vector3 targetPosition = new Vector3(firstRopePos.X, firstRopePos.Y, (firstRopePos.Z - RopeModelSize.Z) - RopeModelSize.Z * 0) + AttachOffset;
 
-                        if (Vector3.Distance(ropeObjects[ropeObjects.Count - 1].Matrix.Pos, targetPosition) <= 0.1f)
+                        if (TryGetRopeObjectPos(ropeObjectHandles[ropeObjectHandles.Count - 1], out Vector3 lastPos) && Vector3.Distance(lastPos, targetPosition) <= 0.1f)
                             CurrentDeploymentState = RopeDeploymentState.Undeployed;
                     }
                     break;

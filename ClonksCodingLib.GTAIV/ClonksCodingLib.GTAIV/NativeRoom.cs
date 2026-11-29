@@ -39,6 +39,17 @@ namespace CCL.GTAIV
 
         #region Functions
         // Statics
+        // Same input as Convert.ToInt32(s, 16) (optional '+' and 0x prefix, up to 8 digits, two's complement) without throwing
+        private static bool TryParseHex(string s, out int value)
+        {
+            if (s.StartsWith("+"))
+                s = s.Substring(1);
+            if (s.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+                s = s.Substring(2);
+
+            return int.TryParse(s, System.Globalization.NumberStyles.AllowHexSpecifier, System.Globalization.CultureInfo.InvariantCulture, out value);
+        }
+
         public static NativeRoom FromString(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -48,7 +59,11 @@ namespace CCL.GTAIV
             if (arr.Length != 3 || arr[0] != "R")
                 return null;
 
-            return new NativeRoom(Convert.ToInt32(arr[1], 16), Convert.ToInt32(arr[2], 16));
+            // Invalid hex threw FormatException/OverflowException here, while every other bad input returns null
+            if (!TryParseHex(arr[1], out int a) || !TryParseHex(arr[2], out int b))
+                return null;
+
+            return new NativeRoom(a, b);
         }
 
         public static NativeRoom FromPed(IVPed ped)
