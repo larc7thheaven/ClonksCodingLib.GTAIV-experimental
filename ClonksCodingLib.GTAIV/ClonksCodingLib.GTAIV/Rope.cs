@@ -504,6 +504,11 @@ namespace CCL.GTAIV
         #endregion
 
         /// <summary>
+        /// Upper limit of rope objects one <see cref="Rope"/> can consist of.
+        /// </summary>
+        public const int MaxRopeSegments = 512;
+
+        /// <summary>
         /// Creates a new <see cref="Rope"/> in the world.
         /// </summary>
         /// <param name="startPos">The position where to spawn the <see cref="Rope"/>.</param>
@@ -549,15 +554,31 @@ namespace CCL.GTAIV
 
             List<Vector3> ropeTargetPoints = new List<Vector3>();
 
-            // Create rope objects until they reach the ground
+            // Create rope objects until they reach the ground (bounded, so a rope started far above the ground cannot fill the object pool)
             while (true)
             {
+                if (rope.ropeObjectHandles.Count >= MaxRopeSegments)
+                {
+                    IVGame.Console.PrintWarning(string.Format("[CCL] Rope.Create: stopped at {0} segments before reaching the ground (start {1}, ground {2}).", MaxRopeSegments, startPos.Z, groundPos));
+                    break;
+                }
+
                 // Create rope object
                 CREATE_OBJECT((int)rope.RopeModel, startPos, out int ropeObjHandle, false);
                 //SET_OBJECT_DYNAMIC(ropeObjHandle, true);
 
                 // Increase the draw distance of the rope so it can bee seen from further away
                 IVObject ropeObj = IVObject.FromUIntPtr(IVPools.GetObjectPool().GetAt((uint)ropeObjHandle));
+                if (ropeObj == null)
+                {
+                    // The object could not be created (for example the object pool is full): undo and fail cleanly
+                    IVGame.Console.PrintWarning(string.Format("[CCL] Rope.Create: rope object {0} could not be created (object pool full?). The rope was not created.", rope.ropeObjectHandles.Count + 1));
+                    if (ropeObjHandle != 0)
+                        DELETE_OBJECT(ref ropeObjHandle);
+                    rope.Delete();
+                    MARK_MODEL_AS_NO_LONGER_NEEDED((int)rope.RopeModel);
+                    return null;
+                }
                 ropeObj.DrawDistance = 150f;
 
                 // Calculate the position of the rope object

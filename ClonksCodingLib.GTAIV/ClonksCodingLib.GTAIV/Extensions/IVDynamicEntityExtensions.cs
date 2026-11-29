@@ -45,6 +45,9 @@ namespace CCL.GTAIV.Extensions
         #endregion
 
         #region Functions
+        private const int MaxAnimationsPerEntity = 256;
+        private const int MaxAnimationNodes = 4096;
+
         private unsafe static int GetAnimation(uint* pThis, bool next, int a2, int a3)
         {
             int v3;
@@ -60,10 +63,11 @@ namespace CCL.GTAIV.Extensions
                 v3 = (int)pThis[1676];
             }
 
-            if (v3 == 0)
-                return 0;
-
-            while (true)
+            // Walk the linked list until its end. The end check is part of the loop condition so that the 'continue'
+            // statements below can never run the next iteration with v3 == 0 (that read *(0 + 72) and crashed the game).
+            // The node limit only matters for a corrupted (circular) list, which would otherwise hang the game.
+            int visited = 0;
+            while (v3 != 0 && visited++ < MaxAnimationNodes)
             {
                 bool condition = *(ushort*)(v3 + 72) == 1; // *(WORD*)(v3 + 72)
                 result = v3 + 4;
@@ -103,10 +107,9 @@ namespace CCL.GTAIV.Extensions
                         return result;
                     }
                 }
-
-                if (v3 == 0)
-                    return 0;
             }
+
+            return 0;
         }
         private unsafe static float GetCurrentAnimTime(int pThis, out float normalized)
         {
@@ -137,10 +140,15 @@ namespace CCL.GTAIV.Extensions
 
             List<AnimDetails> list = new List<AnimDetails>();
 
+            // Entities without an animation blender (Anim == 0) have no animations; reading pThis[1674] there crashed the game
+            if (dynEntity.Anim == UIntPtr.Zero)
+                return list;
+
             // Try get the first animation
             int sourceAnim = GetAnimation((uint*)dynEntity.Anim.ToPointer(), false, 0, 3);
 
-            while ((IntPtr)sourceAnim != IntPtr.Zero)
+            // Bounded: a corrupted (circular) animation list must not hang the script thread
+            while ((IntPtr)sourceAnim != IntPtr.Zero && list.Count < MaxAnimationsPerEntity)
             {
                 // Get animation details
                 uint animGroupId = *(uint*)((byte*)sourceAnim + 20);
