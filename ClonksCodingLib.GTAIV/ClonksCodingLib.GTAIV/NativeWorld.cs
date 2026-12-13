@@ -213,7 +213,7 @@ namespace CCL.GTAIV
         /// <param name="angle">The current door angle. 0 is closed, 1 is open, -1 is open to the other direction.</param>
         public static void SetDoorState(uint model, Vector3 pos, bool locked, float angle)
         {
-            SET_STATE_OF_CLOSEST_DOOR_OF_TYPE(model, pos.X, pos.Y, pos.Z, locked ? true : false, angle);
+            SET_STATE_OF_CLOSEST_DOOR_OF_TYPE(model, pos.X, pos.Y, pos.Z, locked, angle);
         }
 
         /// <summary>
@@ -253,22 +253,15 @@ namespace CCL.GTAIV
 
         public static void LockDayTime(TimeSpan time)
         {
-            if (time.Hours < 0)
-                return;
-            if (time.Minutes < 0)
+            // TimeSpan components are negative for a negative span
+            if (time.Hours < 0 || time.Minutes < 0)
                 return;
 
-            FORCE_TIME_OF_DAY((uint)time.Hours, (uint)time.Minutes);
+            LockDayTime((uint)time.Hours, (uint)time.Minutes);
         }
         public static void LockDayTime(uint hour, uint minute)
         {
-            if (hour < 0)
-                return;
-            if (hour > 23)
-                return;
-            if (minute < 0)
-                return;
-            if (minute > 59)
+            if (hour > 23 || minute > 59)
                 return;
 
             FORCE_TIME_OF_DAY(hour, minute);
@@ -392,7 +385,7 @@ namespace CCL.GTAIV
         /// </summary>
         /// <param name="pos">The target position to get the street name from.</param>
         /// <param name="name1">Not guaranteed to have something in it.</param>
-        /// <returns>Guaranteed to return something.</returns>
+        /// <returns>The primary street name at <paramref name="pos"/>. Can be empty if the game has no name for the position.</returns>
         public static string GetStreetName(Vector3 pos, out string name1)
         {
             FIND_STREET_NAME_AT_POSITION(pos.X, pos.Y, pos.Z, out uint hash1, out uint hash2);
@@ -507,21 +500,21 @@ namespace CCL.GTAIV
         {
             uint hour = GET_HOURS_OF_DAY();
 
-            // Morning (5 to 12)
-            if (hour >= 5 && hour <= 12)
+            // Night (00:00 to 04:59)
+            if (hour < 5)
+                return DayState.Night;
+
+            // Morning (05:00 to 11:59)
+            if (hour < 12)
                 return DayState.Morning;
 
-            // Day (12 to 18)
-            if (hour > 12 && hour < 18)
+            // Day (12:00 to 17:59)
+            if (hour < 18)
                 return DayState.Day;
 
-            // Evening (18 to 23)
-            if (hour >= 18 && hour <= 23)
+            // Evening (18:00 to 23:59)
+            if (hour <= 23)
                 return DayState.Evening;
-
-            // Night (0 to 5)
-            if (hour >= 0 && hour < 5)
-                return DayState.Night;
 
             return DayState.Unknown;
         }

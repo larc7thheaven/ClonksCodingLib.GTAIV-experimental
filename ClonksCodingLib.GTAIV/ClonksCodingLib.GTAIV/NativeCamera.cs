@@ -520,7 +520,7 @@ namespace CCL.GTAIV
         /// Creates a new camera.
         /// </summary>
         /// <param name="type">The camera type. Usually <see cref="IVSDKDotNet.Enums.eCamType.CAM_SCRIPTED"/>.</param>
-        /// <returns>If successful, the newly created camera is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created camera is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeCamera Create(eCamType type)
         {
             CREATE_CAM((uint)type, out int cam);
@@ -533,7 +533,7 @@ namespace CCL.GTAIV
         /// <summary>
         /// Creates a new camera of type <see cref="IVSDKDotNet.Enums.eCamType.CAM_SCRIPTED"/>.
         /// </summary>
-        /// <returns>If successful, the newly created camera is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created camera is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeCamera Create()
         {
             CREATE_CAM((uint)eCamType.CAM_SCRIPTED, out int cam);
@@ -547,7 +547,7 @@ namespace CCL.GTAIV
         /// <summary>
         /// Gets the game camera.
         /// </summary>
-        /// <returns>If successful, the game camera is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the game camera is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeCamera GetGameCam()
         {
             GET_GAME_CAM(out int cam);
@@ -560,7 +560,7 @@ namespace CCL.GTAIV
         /// <summary>
         /// Gets the games camera child.
         /// </summary>
-        /// <returns>If successful, the games camera child is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the games camera child is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeCamera GetGameCamChild()
         {
             GET_GAME_CAM_CHILD(out int cam);
@@ -573,7 +573,7 @@ namespace CCL.GTAIV
         /// <summary>
         /// Gets the debug camera.
         /// </summary>
-        /// <returns>If successful, the debug camera is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the debug camera is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeCamera GetDebugCam()
         {
             GET_DEBUG_CAM(out int cam);
@@ -586,7 +586,7 @@ namespace CCL.GTAIV
         /// <summary>
         /// Gets the cinematic camera.
         /// </summary>
-        /// <returns>If successful, the cinematic camera is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the cinematic camera is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeCamera GetCinematicCam()
         {
             GET_CINEMATIC_CAM(out int cam);
@@ -599,7 +599,7 @@ namespace CCL.GTAIV
         /// <summary>
         /// Gets the free camera.
         /// </summary>
-        /// <returns>If successful, the free camera is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the free camera is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeCamera GetFreeCam()
         {
             GET_FREE_CAM(out int cam);
@@ -612,7 +612,7 @@ namespace CCL.GTAIV
         /// <summary>
         /// Gets the script camera.
         /// </summary>
-        /// <returns>If successful, the script camera is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the script camera is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeCamera GetScriptCam()
         {
             GET_SCRIPT_CAM(out int cam);
@@ -625,7 +625,7 @@ namespace CCL.GTAIV
         /// <summary>
         /// Gets the script draw camera.
         /// </summary>
-        /// <returns>If successful, the script draw camera is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the script draw camera is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeCamera GetScriptDrawCam()
         {
             GET_SCRIPT_DRAW_CAM(out int cam);

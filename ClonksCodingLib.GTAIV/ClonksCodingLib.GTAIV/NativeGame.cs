@@ -119,7 +119,7 @@ namespace CCL.GTAIV
         }
 
         /// <summary>
-        /// Gets how many players there are currently.
+        /// Gets the game timer in milliseconds.
         /// </summary>
         public static uint GameTime
         {

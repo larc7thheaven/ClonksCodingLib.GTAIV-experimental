@@ -394,6 +394,7 @@ namespace CCL.GTAIV
             float windSin = (float)Math.Sin(_windTime);
             float windCos = (float)Math.Cos(_windTime);
             Vector3 ropeStart = firstRopePos - new Vector3(0f, 0f, RopeModelSize.Z);
+            Vector3 lastRopeTarget = ropeStart;
 
             // Go through all rope objects and update their position and wind effect
             for (int i = 0; i < ropeObjects.Count; i++)
@@ -410,6 +411,7 @@ namespace CCL.GTAIV
 
                 // Calculate position of rope
                 Vector3 targetPosition = new Vector3(firstRopePos.X, firstRopePos.Y, (firstRopePos.Z - RopeModelSize.Z) - RopeModelSize.Z * i) + windEffect + AttachOffset;
+                lastRopeTarget = targetPosition;
 
                 // Set position of rope
                 switch (CurrentDeploymentState)
@@ -423,10 +425,10 @@ namespace CCL.GTAIV
                         break;
 
                     case RopeDeploymentState.Deploying:
-                        SET_OBJECT_COORDINATES(ropeHandle, Vector3.Lerp(ropeStart, targetPosition + AttachOffset, _deploymentTime.EaseOut(DeploymentAnimEasingValue)));
+                        SET_OBJECT_COORDINATES(ropeHandle, Vector3.Lerp(ropeStart, targetPosition, _deploymentTime.EaseOut(DeploymentAnimEasingValue)));
                         break;
                     case RopeDeploymentState.Undeploying:
-                        SET_OBJECT_COORDINATES(ropeHandle, Vector3.Lerp(ropeStart, targetPosition + AttachOffset, _deploymentTime.EaseIn(DeploymentAnimEasingValue)));
+                        SET_OBJECT_COORDINATES(ropeHandle, Vector3.Lerp(ropeStart, targetPosition, _deploymentTime.EaseIn(DeploymentAnimEasingValue)));
                         break;
                 }
             }
@@ -436,19 +438,15 @@ namespace CCL.GTAIV
             {
                 case RopeDeploymentState.Deploying:
                     {
-                        // Check if last rope object reached its target pos
-                        Vector3 targetPosition = new Vector3(firstRopePos.X, firstRopePos.Y, (firstRopePos.Z - RopeModelSize.Z) - RopeModelSize.Z * (ropeObjects.Count - 1)) + AttachOffset;
-
-                        if (TryGetRopeObjectPos(ropeObjectHandles[ropeObjectHandles.Count - 1], out Vector3 lastPos) && Vector3.Distance(lastPos, targetPosition) <= 0.15f)
+                        // Check if the last rope object reached the end of its lerp (the same target it is positioned towards above)
+                        if (TryGetRopeObjectPos(ropeObjectHandles[ropeObjectHandles.Count - 1], out Vector3 lastPos) && Vector3.Distance(lastPos, lastRopeTarget) <= 0.15f)
                             CurrentDeploymentState = RopeDeploymentState.Deployed;
                     }
                     break;
                 case RopeDeploymentState.Undeploying:
                     {
-                        // Check if last rope object reached its target pos
-                        Vector3 targetPosition = new Vector3(firstRopePos.X, firstRopePos.Y, (firstRopePos.Z - RopeModelSize.Z) - RopeModelSize.Z * 0) + AttachOffset;
-
-                        if (TryGetRopeObjectPos(ropeObjectHandles[ropeObjectHandles.Count - 1], out Vector3 lastPos) && Vector3.Distance(lastPos, targetPosition) <= 0.1f)
+                        // Check if the last rope object returned to the start of its lerp
+                        if (TryGetRopeObjectPos(ropeObjectHandles[ropeObjectHandles.Count - 1], out Vector3 lastPos) && Vector3.Distance(lastPos, ropeStart) <= 0.1f)
                             CurrentDeploymentState = RopeDeploymentState.Undeployed;
                     }
                     break;

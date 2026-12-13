@@ -363,26 +363,7 @@ namespace CCL.GTAIV
             GET_MODEL_DIMENSIONS(model, out min, out max);
             GET_OFFSET_FROM_CAR_IN_WORLD_COORDS(targetVehicle, new Vector3(0f, 0f, max.Z + 0.1f), out Vector3 targetVehiclePosition);
 
-            Vector3 toTarget = targetVehiclePosition - sourceCarInfrontPos;
-
-            // Check if within view distance
-            if (Vector3.Distance(source.Matrix.Pos, targetVehiclePosition) > sourceVehicleViewDistance)
-                return false;
-
-            // Normalize the vector to target
-            toTarget = Vector3.Normalize(toTarget);
-
-            // Calculate the angle between the forward direction and the direction to the target
-            float dotProduct = Vector3.Dot(Helper.HeadingToDirection(source.GetHeading()), toTarget);
-            float angleToTarget = (float)Math.Acos(dotProduct) * (180f / (float)Math.PI); // Convert to degrees
-
-            // Check if within field of view
-            if (angleToTarget > sourceVehicleFOV / 2f)
-                return false;
-
-            // Check if source vehicle has a clear line-of-sight to the target vehicle
-            // source.Matrix.Pos
-            return !IVWorld.ProcessLineOfSight(sourceCarInfrontPos, targetVehiclePosition, out IVLineOfSightResults res, 1);
+            return InternalHelper.IsInViewCone(source.Matrix.Pos, sourceCarInfrontPos, source.GetHeading(), targetVehiclePosition, sourceVehicleViewDistance, sourceVehicleFOV);
         }
         public static bool CanVehicleSeeVehicle(this IVVehicle source, IVVehicle targetVehicle, float sourceVehicleViewDistance = 50f, float sourceVehicleFOV = 90f)
         {

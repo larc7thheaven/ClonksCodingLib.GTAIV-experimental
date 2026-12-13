@@ -251,7 +251,7 @@ namespace CCL.GTAIV
         /// <param name="model">The pickup model.</param>
         /// <param name="type">The pickup type.</param>
         /// <param name="pos">The pickup location.</param>
-        /// <returns>If successful, the newly created pickup is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created pickup is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativePickup CreatePickup(ePickupModel model, ePickupType type, Vector3 pos)
         {
             CREATE_PICKUP((uint)model, (uint)type, pos.X, pos.Y, pos.Z, out int handle, false);
@@ -269,7 +269,7 @@ namespace CCL.GTAIV
         /// <param name="type">The pickup type.</param>
         /// <param name="pos">The pickup location.</param>
         /// <param name="rot">The pickup rotation.</param>
-        /// <returns>If successful, the newly created pickup is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created pickup is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativePickup CreatePickup(ePickupModel model, ePickupType type, Vector3 pos, Vector3 rot)
         {
             CREATE_PICKUP_ROTATE((uint)model, (uint)type, 0, pos.X, pos.Y, pos.Z, rot.X, rot.Y, rot.Z, out int handle);
@@ -287,7 +287,7 @@ namespace CCL.GTAIV
         /// <param name="ammo">The pickup ammo amount.</param>
         /// <param name="type">The pickup type.</param>
         /// <param name="pos">The pickup location.</param>
-        /// <returns>If successful, the newly created pickup is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created pickup is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativePickup CreateWeaponPickup(ePickupModel model, ePickupType type, uint ammo, Vector3 pos)
         {
             CREATE_PICKUP_WITH_AMMO((uint)model, (uint)type, ammo, pos.X, pos.Y, pos.Z, out int handle);
@@ -303,7 +303,7 @@ namespace CCL.GTAIV
         /// </summary>
         /// <param name="pos">The pickup position.</param>
         /// <param name="amount">The money amount.</param>
-        /// <returns>If successful, the newly created pickup is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created pickup is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativePickup CreateMoneyPickup(Vector3 pos, uint amount)
         {
             CREATE_MONEY_PICKUP(pos.X, pos.Y, pos.Z, amount, true, out int handle);

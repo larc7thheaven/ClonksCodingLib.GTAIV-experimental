@@ -118,9 +118,13 @@ namespace CCL.GTAIV
         }
         #endregion
 
+        /// <summary>
+        /// Splits an embedded script list into names. Accepts both CRLF and LF, because the embedded text keeps whatever
+        /// line endings the build checkout had, and drops empty entries such as the one after a trailing newline.
+        /// </summary>
         private static string[] SplitLines(string text)
         {
-            return text.Split(new string[] { Environment.NewLine }, StringSplitOptions.None);
+            return text.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
         }
 
     }

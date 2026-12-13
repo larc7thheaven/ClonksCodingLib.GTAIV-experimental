@@ -399,28 +399,10 @@ namespace CCL.GTAIV
             if (!DOES_CHAR_EXIST(targetPed))
                 return false;
 
-            // Get the position of the target ped
             GET_CHAR_COORDINATES(targetPed, out Vector3 targetPedPosition);
+            Vector3 sourcePos = source.Matrix.Pos;
 
-            Vector3 toTarget = targetPedPosition - source.Matrix.Pos;
-
-            // Check if within view distance
-            if (Vector3.Distance(source.Matrix.Pos, targetPedPosition) > sourcePedViewDistance)
-                return false;
-
-            // Normalize the vector to target
-            toTarget = Vector3.Normalize(toTarget);
-
-            // Calculate the angle between the forward direction and the direction to the target
-            float dotProduct = Vector3.Dot(Helper.HeadingToDirection(source.GetHeading()), toTarget);
-            float angleToTarget = (float)Math.Acos(dotProduct) * (180f / (float)Math.PI); // Convert to degrees
-
-            // Check if within field of view
-            if (angleToTarget > sourcePedFOV / 2f)
-                return false;
-
-            // Check if source ped has a clear line-of-sight to the target ped
-            return !IVWorld.ProcessLineOfSight(source.Matrix.Pos, targetPedPosition, out IVLineOfSightResults res, 1);
+            return InternalHelper.IsInViewCone(sourcePos, sourcePos, source.GetHeading(), targetPedPosition, sourcePedViewDistance, sourcePedFOV);
         }
         public static bool CanCharSeeChar(this IVPed source, IVPed targetPed, float sourcePedViewDistance = 50f, float sourcePedFOV = 90f)
         {

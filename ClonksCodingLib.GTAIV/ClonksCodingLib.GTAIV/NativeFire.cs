@@ -121,7 +121,7 @@ namespace CCL.GTAIV
         /// <param name="position">The position of the fire.</param>
         /// <param name="numGenerationsAllowed">Undocumented. Usually 5.</param>
         /// <param name="strength">The strength of the fire. Usually 3.</param>
-        /// <returns>If successful, the newly created fire is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created fire is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeFire StartFire(Vector3 position, uint numGenerationsAllowed, uint strength)
         {
             int handle = START_SCRIPT_FIRE(position, numGenerationsAllowed, strength);
@@ -136,7 +136,7 @@ namespace CCL.GTAIV
         /// Starts a new char fire for the specified <paramref name="ped"/>.
         /// </summary>
         /// <param name="ped">The <see cref="IVPed"/> who should be set on fire.</param>
-        /// <returns>If successful, the newly created fire is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created fire is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeFire StartCharFire(IVPed ped)
         {
             if (ped == null)
@@ -154,7 +154,7 @@ namespace CCL.GTAIV
         /// Starts a new car fire for the specified <paramref name="veh"/>.
         /// </summary>
         /// <param name="veh">The <see cref="IVVehicle"/> who should be set on fire.</param>
-        /// <returns>If successful, the newly created fire is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created fire is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeFire StartCarFire(IVVehicle veh)
         {
             if (veh == null)
@@ -172,7 +172,7 @@ namespace CCL.GTAIV
         /// Starts a new object fire for the specified <paramref name="obj"/>.
         /// </summary>
         /// <param name="obj">The <see cref="IVObject"/> that should be set on fire.</param>
-        /// <returns>If successful, the newly created fire is returned. Otherwise, false.</returns>
+        /// <returns>If successful, the newly created fire is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeFire StartObjectFire(IVObject obj)
         {
             if (obj == null)
