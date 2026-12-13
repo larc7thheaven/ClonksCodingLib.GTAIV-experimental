@@ -164,7 +164,7 @@ namespace CCL.GTAIV
         /// <param name="mute">Sets if the world should be muted or not.</param>
         public static void MuteGameworldAndPositionedRadioForTV(bool mute)
         {
-            MUTE_GAMEWORLD_AND_POSITIONED_RADIO_FOR_TV(true);
+            MUTE_GAMEWORLD_AND_POSITIONED_RADIO_FOR_TV(mute);
         }
 
         public static void SetScenarioPedDensity(float density, float densityNext)

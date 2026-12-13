@@ -217,7 +217,7 @@ namespace CCL.GTAIV
                 return Rectangle3D.Empty();
 
             GET_MODEL_DIMENSIONS(pModel, out Vector3 min, out Vector3 max);
-            return new Rectangle3D(veh.Matrix.Pos, max);
+            return Rectangle3D.FromModelBounds(veh.Matrix.Pos, min, max);
         }
 
         public static float GetSpeed(this IVVehicle veh)

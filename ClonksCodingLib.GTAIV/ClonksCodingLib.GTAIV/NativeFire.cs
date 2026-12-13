@@ -67,7 +67,7 @@ namespace CCL.GTAIV
         public static void ExtinguishObjectFire(IVObject obj)
         {
             if (obj != null)
-                EXTINGUISH_CHAR_FIRE(obj.GetHandle());
+                EXTINGUISH_OBJECT_FIRE(obj.GetHandle());
         }
         #endregion
 

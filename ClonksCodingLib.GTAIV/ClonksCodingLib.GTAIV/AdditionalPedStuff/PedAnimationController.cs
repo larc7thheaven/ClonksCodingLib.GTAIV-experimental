@@ -1,17 +1,15 @@
-﻿using IVSDKDotNet;
-using static IVSDKDotNet.Native.Natives;
+﻿using static IVSDKDotNet.Native.Natives;
 
 namespace CCL.GTAIV
 {
     /// <summary>
-    /// A simple animation controller for <see cref="IVPed"/>'s. Uses native functions.
+    /// A simple animation controller for a ped, keyed on the ped handle. Uses native functions.
     /// </summary>
     public struct PedAnimationController
     {
         #region Variables and Properties
         // Variables
-        private IVPed ped;
-        private int handle;
+        private readonly int handle;
 
         // Properties
         /// <summary>
@@ -27,14 +25,8 @@ namespace CCL.GTAIV
         #endregion
 
         #region Constructor
-        internal PedAnimationController(IVPed targetPed)
-        {
-            ped = targetPed;
-            handle = ped.GetHandle();
-        }
         internal PedAnimationController(int pedHandle)
         {
-            ped = null;
             handle = pedHandle;
         }
         #endregion
@@ -42,38 +34,38 @@ namespace CCL.GTAIV
         #region Methods
         public void Play(string animSet, string animName, float speed, int unknown, AnimationFlags flags)
         {
-            if (ped == null)
+            if (!IsValid)
                 return;
 
-            ped.GetTaskController().PlayAnimation(animSet, animName, speed, unknown, flags);
+            PedTaskController.FromHandle(handle).PlayAnimation(animSet, animName, speed, unknown, flags);
         }
         public void Play(string animSet, string animName, float speed, AnimationFlags flags)
         {
-            if (ped == null)
+            if (!IsValid)
                 return;
 
-            ped.GetTaskController().PlayAnimation(animSet, animName, speed, flags);
+            PedTaskController.FromHandle(handle).PlayAnimation(animSet, animName, speed, flags);
         }
         public void Play(string animSet, string animName, float speed)
         {
-            if (ped == null)
+            if (!IsValid)
                 return;
-            
-            ped.GetTaskController().PlayAnimation(animSet, animName, speed);
+
+            PedTaskController.FromHandle(handle).PlayAnimation(animSet, animName, speed);
         }
 
         public void SetCurrentAnimationTime(string animSet, string animName, float time)
         {
-            if (ped == null)
+            if (!IsValid)
                 return;
 
-            SET_CHAR_ANIM_CURRENT_TIME(ped.GetHandle(), animSet, animName, time);
+            SET_CHAR_ANIM_CURRENT_TIME(handle, animSet, animName, time);
         }
         #endregion
 
         #region Functions
         /// <summary>
-        /// Returns an invalid <see cref="PedAnimationController"/> which cannot be used to play any animations on a <see cref="IVPed"/>.
+        /// Returns an invalid <see cref="PedAnimationController"/> which cannot be used to play any animations on a ped.
         /// </summary>
         /// <returns>An invalid <see cref="PedAnimationController"/>.</returns>
         public static PedAnimationController Empty()
@@ -83,16 +75,17 @@ namespace CCL.GTAIV
 
         public bool IsPlaying(string animSet, string animName)
         {
-            if (ped == null)
+            if (!IsValid)
                 return false;
 
-            return IS_CHAR_PLAYING_ANIM(ped.GetHandle(), animSet, animName);
+            return IS_CHAR_PLAYING_ANIM(handle, animSet, animName);
         }
         public float GetCurrentAnimationTime(string animSet, string animName)
         {
-            if (ped == null)
+            if (!IsValid)
                 return 0f;
-            GET_CHAR_ANIM_CURRENT_TIME(ped.GetHandle(), animSet, animName, out float time);
+
+            GET_CHAR_ANIM_CURRENT_TIME(handle, animSet, animName, out float time);
             return time;
         }
         #endregion

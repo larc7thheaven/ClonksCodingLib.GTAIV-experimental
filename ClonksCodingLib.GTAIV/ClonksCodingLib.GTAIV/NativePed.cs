@@ -411,7 +411,10 @@ namespace CCL.GTAIV
                 if (!Exists())
                     return;
 
-                SET_CHAR_AS_MISSION_CHAR(Handle);
+                if (value)
+                    SET_CHAR_AS_MISSION_CHAR(Handle);
+                else
+                    MARK_CHAR_AS_NO_LONGER_NEEDED(Handle);
             }
         }
         public bool FreezePosition

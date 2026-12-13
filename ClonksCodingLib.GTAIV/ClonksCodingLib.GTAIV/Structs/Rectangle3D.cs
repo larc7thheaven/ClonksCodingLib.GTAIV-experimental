@@ -6,8 +6,9 @@ using IVSDKDotNet.Native;
 
 namespace CCL.GTAIV
 {
-    // This sucks
-
+    /// <summary>
+    /// An axis-aligned 3D box described by its <see cref="Center"/> and its full <see cref="Size"/> (edge lengths).
+    /// </summary>
     public struct Rectangle3D
     {
         #region Variables and Properties
@@ -16,24 +17,36 @@ namespace CCL.GTAIV
         private Vector3 m_Size;
 
         // Properties
+        /// <summary>
+        /// The center of the box.
+        /// </summary>
         public Vector3 Center
         {
             get { return m_Center; }
             set { m_Center = value; }
         }
+        /// <summary>
+        /// The full size (edge lengths) of the box. The constructor and this property use the same meaning.
+        /// </summary>
         public Vector3 Size
         {
             get { return m_Size; }
             set { m_Size = value; }
         }
 
+        /// <summary>
+        /// The minimum corner: <see cref="Center"/> minus half the <see cref="Size"/>.
+        /// </summary>
         public Vector3 Min
         {
-            get { return Center - Size; }
+            get { return Center - Size * 0.5f; }
         }
+        /// <summary>
+        /// The maximum corner: <see cref="Center"/> plus half the <see cref="Size"/>.
+        /// </summary>
         public Vector3 Max
         {
-            get { return Center + Size; }
+            get { return Center + Size * 0.5f; }
         }
         #endregion
 
@@ -42,11 +55,23 @@ namespace CCL.GTAIV
         /// Creates a new <see cref="Rectangle3D"/>.
         /// </summary>
         /// <param name="center">The center/initial position.</param>
-        /// <param name="size">The size of this <see cref="Rectangle3D"/>.</param>
+        /// <param name="size">The full size (edge lengths) of this <see cref="Rectangle3D"/>.</param>
         public Rectangle3D(Vector3 center, Vector3 size)
         {
             m_Center = center;
-            m_Size = size * 0.5f;
+            m_Size = size;
+        }
+
+        /// <summary>
+        /// Creates the box that spans a model's local bounds (<paramref name="localMin"/>..<paramref name="localMax"/>) placed at <paramref name="position"/>.
+        /// </summary>
+        /// <param name="position">The world position of the model's origin.</param>
+        /// <param name="localMin">The model's minimum corner relative to its origin.</param>
+        /// <param name="localMax">The model's maximum corner relative to its origin.</param>
+        /// <returns>The world-space box. Rotation is not applied.</returns>
+        public static Rectangle3D FromModelBounds(Vector3 position, Vector3 localMin, Vector3 localMax)
+        {
+            return new Rectangle3D(position + (localMin + localMax) * 0.5f, localMax - localMin);
         }
         #endregion
 

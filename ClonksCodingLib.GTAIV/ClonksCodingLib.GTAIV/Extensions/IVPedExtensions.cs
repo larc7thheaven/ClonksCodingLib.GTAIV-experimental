@@ -272,7 +272,7 @@ namespace CCL.GTAIV
                 return Rectangle3D.Empty();
 
             GET_MODEL_DIMENSIONS(pModel, out Vector3 min, out Vector3 max);
-            return new Rectangle3D(ped.Matrix.Pos, max);
+            return Rectangle3D.FromModelBounds(ped.Matrix.Pos, min, max);
         }
 
         /// <summary>
@@ -373,10 +373,7 @@ namespace CCL.GTAIV
         }
         public static PedAnimationController GetAnimationController(this IVPed ped)
         {
-            if (!Exists(ped))
-                return PedAnimationController.Empty();
-
-            return new PedAnimationController(ped);
+            return TryGetExistingHandle(ped, out int handle) ? new PedAnimationController(handle) : PedAnimationController.Empty();
         }
         public static PedTaskController GetTaskController(this IVPed ped)
         {
