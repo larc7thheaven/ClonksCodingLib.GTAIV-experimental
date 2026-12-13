@@ -70,6 +70,8 @@
     <Compile Include="NativeControls.cs" />
     <Compile Include="NativeDrawing.cs" />
     <Compile Include="NativeGame.cs" />
+    <Compile Include="NativeScripts.cs" />
+    <Compile Include="IVAnimationDatabase.cs" />
     <Compile Include="NativeGroup.cs" />
     <Compile Include="NativeLight.cs" />
     <Compile Include="NativeModel.cs" />

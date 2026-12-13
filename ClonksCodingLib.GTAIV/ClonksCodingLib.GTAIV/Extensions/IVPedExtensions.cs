@@ -380,10 +380,7 @@ namespace CCL.GTAIV
         }
         public static PedTaskController GetTaskController(this IVPed ped)
         {
-            if (!Exists(ped))
-                return PedTaskController.Empty();
-
-            return new PedTaskController(ped);
+            return TryGetExistingHandle(ped, out int handle) ? PedTaskController.FromHandle(handle) : PedTaskController.Empty();
         }
 
         /// <summary>
