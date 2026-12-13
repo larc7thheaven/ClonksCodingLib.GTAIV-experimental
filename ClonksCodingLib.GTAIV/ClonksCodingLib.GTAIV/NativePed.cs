@@ -411,7 +411,10 @@ namespace CCL.GTAIV
                 if (!Exists())
                     return;
 
-                SET_CHAR_AS_MISSION_CHAR(Handle);
+                if (value)
+                    SET_CHAR_AS_MISSION_CHAR(Handle);
+                else
+                    MARK_CHAR_AS_NO_LONGER_NEEDED(Handle);
             }
         }
         public bool FreezePosition
@@ -457,7 +460,7 @@ namespace CCL.GTAIV
                 if (!Exists())
                     return;
 
-                SET_CHAR_HEALTH(Handle, (uint)value);
+                SET_CHAR_HEALTH(Handle, ClampToUInt(value));
             }
         }
         public int MaxHealth
@@ -467,7 +470,7 @@ namespace CCL.GTAIV
                 if (!Exists())
                     return;
 
-                SET_CHAR_MAX_HEALTH(Handle, (uint)value);
+                SET_CHAR_MAX_HEALTH(Handle, ClampToUInt(value));
             }
         }
         public int Armour
@@ -507,7 +510,7 @@ namespace CCL.GTAIV
                 if (!Exists())
                     return;
 
-                SET_CHAR_MONEY(Handle, (uint)value);
+                SET_CHAR_MONEY(Handle, ClampToUInt(value));
             }
         }
         public int Accuracy
@@ -517,7 +520,7 @@ namespace CCL.GTAIV
                 if (!Exists())
                     return;
 
-                SET_CHAR_ACCURACY(Handle, (uint)value);
+                SET_CHAR_ACCURACY(Handle, ClampToUInt(value));
             }
         }
 
@@ -873,7 +876,7 @@ namespace CCL.GTAIV
             if (!Exists())
                 return;
 
-            SWITCH_PED_TO_RAGDOLL(Handle, 10000, duration, (tryToStayUpright ? true : false), true, true, false);
+            SWITCH_PED_TO_RAGDOLL(Handle, 10000, duration, tryToStayUpright, true, true, false);
         }
 
         public void SetDefensiveArea(Vector3 position, float radius)
@@ -1015,6 +1018,15 @@ namespace CCL.GTAIV
         #endregion
 
         #region Functions
+        /// <summary>
+        /// The natives behind the int stat setters take uint; a negative value would wrap to a huge number, so it is clamped to 0 instead
+        /// (matching <see cref="NativePlayer.Money"/>).
+        /// </summary>
+        private static uint ClampToUInt(int value)
+        {
+            return value < 0 ? 0u : (uint)value;
+        }
+
         /// <inheritdoc/>
         public override bool Exists()
         {

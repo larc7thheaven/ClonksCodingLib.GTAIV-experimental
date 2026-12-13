@@ -74,11 +74,8 @@ namespace CCL.GTAIV
                 return;
 
             // Close the sequence task
-            if (!Closed)
-            {
-                CLOSE_SEQUENCE_TASK(Handle);
-                Closed = true;
-            }
+            CLOSE_SEQUENCE_TASK(Handle);
+            Closed = true;
 
             if (clearTargetTasksAndBlockEventsBeforeRun)
             {

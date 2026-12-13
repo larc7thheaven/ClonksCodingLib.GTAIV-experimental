@@ -51,21 +51,11 @@ namespace CCL.GTAIV
                 int handle = PedHandle;
 
                 if (handle <= 0)
-                {
-                    return pPed != null ? pPed : null;
-                }
+                    return pPed;
 
-                if (pPed != null)
-                {
-                    if (handle == pPed.Handle)
-                        return pPed;
-                    else
-                        pPed.SetHandle(handle);
-                }
-                else
-                {
+                // A new wrapper when the player's ped changes, so references handed out earlier keep pointing at the ped they were created for
+                if (pPed == null || pPed.Handle != handle)
                     pPed = new NativePed(handle);
-                }
 
                 return pPed;
             }
@@ -79,17 +69,8 @@ namespace CCL.GTAIV
                 if (group == 0)
                     return null;
 
-                if (pGroup != null)
-                {
-                    if (group == pGroup.Handle)
-                        return pGroup;
-                    else
-                        pPed.SetHandle(group);
-                }
-                else
-                {
+                if (pGroup == null || pGroup.Handle != group)
                     pGroup = new NativeGroup(group);
-                }
 
                 return pGroup;
             }

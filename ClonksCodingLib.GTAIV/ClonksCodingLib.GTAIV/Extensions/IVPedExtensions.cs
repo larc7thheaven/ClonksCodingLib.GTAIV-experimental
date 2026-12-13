@@ -9,6 +9,12 @@ namespace CCL.GTAIV
 {
     /// <summary>
     /// Contains extensions for the <see cref="IVPed"/> class.
+    /// <para>
+    /// <see cref="NativePed"/> is the single implementation of handle-based ped operations.
+    /// Wherever an equivalent member exists there, the extension resolves the ped once via
+    /// <see cref="GetNativePed(IVPed)"/> and delegates to it. Every method is a no-op (or returns a
+    /// neutral default) when the ped is <see langword="null"/> or no longer exists.
+    /// </para>
     /// </summary>
     public static class IVPedExtensions
     {
@@ -21,12 +27,8 @@ namespace CCL.GTAIV
         /// <param name="amount">The amount of ammo to fill up.</param>
         public static void AddAmmoToChar(this IVPed ped, eWeaponType weapon, int amount)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            ADD_AMMO_TO_CHAR(GetHandle(ped), (int)weapon, amount);
+            if (TryGetExistingHandle(ped, out int handle))
+                ADD_AMMO_TO_CHAR(handle, (int)weapon, amount);
         }
 
         /// <summary>
@@ -36,227 +38,139 @@ namespace CCL.GTAIV
         /// <param name="amount">The amount of armour to fill up.</param>
         public static void AddArmourToChar(this IVPed ped, int amount)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            ADD_ARMOUR_TO_CHAR(GetHandle(ped), amount);
+            if (TryGetExistingHandle(ped, out int handle))
+                ADD_ARMOUR_TO_CHAR(handle, amount);
         }
 
         /// <summary>
-        /// Sets if this <see cref="IVPed"/> can ragdoll.
+        /// Sets if this <see cref="IVPed"/> is prevented from ragdolling.
         /// </summary>
         /// <param name="ped"></param>
-        /// <param name="value">Can ragdoll or not.</param>
+        /// <param name="value"><see langword="true"/> to prevent ragdolling.</param>
         public static void PreventRagdoll(this IVPed ped, bool value)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            UNLOCK_RAGDOLL(GetHandle(ped), !value);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.PreventRagdoll = value;
         }
 
         public static void ApplyForce(this IVPed ped, Vector3 direction, Vector3 rotation)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            APPLY_FORCE_TO_PED(GetHandle(ped), 3, direction.X, direction.Y, direction.Z, rotation.X, rotation.Y, rotation.Z, 0, 0, 1, 1);
+            GetNativePed(ped)?.ApplyForce(direction, rotation);
         }
         public static void ApplyForce(this IVPed ped, Vector3 direction)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            ApplyForce(ped, direction, Vector3.Zero);
+            GetNativePed(ped)?.ApplyForce(direction);
         }
 
         public static void ApplyForceRelative(this IVPed ped, Vector3 direction, Vector3 rotation)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            APPLY_FORCE_TO_PED(GetHandle(ped), 3, direction.X, direction.Y, direction.Z, rotation.X, rotation.Y, rotation.Z, 0, 1, 1, 1);
+            GetNativePed(ped)?.ApplyForceRelative(direction, rotation);
         }
         public static void ApplyForceRelative(this IVPed ped, Vector3 direction)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            ApplyForceRelative(ped, direction, Vector3.Zero);
+            GetNativePed(ped)?.ApplyForceRelative(direction);
         }
 
         public static void SetVelocity(this IVPed ped, Vector3 velocity)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_CHAR_VELOCITY(GetHandle(ped), velocity.X, velocity.Y, velocity.Z);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.Velocity = velocity;
         }
 
         public static void SetSenseRange(this IVPed ped, float range)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_SENSE_RANGE(GetHandle(ped), range);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.SenseRange = range;
         }
         public static void BlockAmbientAnims(this IVPed ped, bool block)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            BLOCK_CHAR_AMBIENT_ANIMS(GetHandle(ped), block);
+            if (TryGetExistingHandle(ped, out int handle))
+                BLOCK_CHAR_AMBIENT_ANIMS(handle, block);
         }
         public static void BlockGestureAnims(this IVPed ped, bool block)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            BLOCK_CHAR_GESTURE_ANIMS(GetHandle(ped), block);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.BlockGestures = block;
         }
         public static void BlockPermanentEvents(this IVPed ped, bool block)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_BLOCKING_OF_NON_TEMPORARY_EVENTS(GetHandle(ped), block);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.BlockPermanentEvents = block;
         }
         public static void SetCharWillFlyThroughWindscreen(this IVPed ped, bool set)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_CHAR_WILL_FLY_THROUGH_WINDSCREEN(GetHandle(ped), set);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.WillFlyThroughWindscreen = set;
         }
         public static void SetCurrentRoom(this IVPed ped, NativeRoom room)
         {
-            if (ped == null)
-                return;
-            if (room == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_ROOM_FOR_CHAR_BY_KEY(GetHandle(ped), (uint)room.Room);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.CurrentRoom = room;
         }
         public static void SetAlwaysDiesOnLowHealth(this IVPed ped, bool set)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            int handle = GetHandle(ped);
-            SET_CHAR_WILL_MOVE_WHEN_INJURED(handle, !set);
-            SET_PED_DIES_WHEN_INJURED(handle, set);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.AlwaysDiesOnLowHealth = set;
         }
         public static void SetFireDamageMultiplier(this IVPed ped, float multiplier)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_CHAR_FIRE_DAMAGE_MULTIPLIER(GetHandle(ped), multiplier);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.FireDamageMultiplier = multiplier;
         }
         public static void SetCharDrownsInWater(this IVPed ped, bool set)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_CHAR_DROWNS_IN_WATER(GetHandle(ped), set);
+            if (TryGetExistingHandle(ped, out int handle))
+                SET_CHAR_DROWNS_IN_WATER(handle, set);
         }
+
+        /// <summary>
+        /// Makes this <see cref="IVPed"/> say the given ambient speech phrase.
+        /// Unlike <see cref="NativePed.SayAmbientSpeech(string)"/>, this does not cancel speech that is already playing.
+        /// </summary>
         public static void SayAmbientSpeech(this IVPed ped, string phraseID)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SAY_AMBIENT_SPEECH(ped.GetHandle(), phraseID, true, true, 0);
+            if (TryGetExistingHandle(ped, out int handle))
+                SAY_AMBIENT_SPEECH(handle, phraseID, true, true, 0);
         }
         public static void CancelAmbientSpeech(this IVPed ped)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            CANCEL_CURRENTLY_PLAYING_AMBIENT_SPEECH(ped.GetHandle());
+            GetNativePed(ped)?.CancelAmbientSpeech();
         }
 
         public static void SetHeading(this IVPed ped, float heading)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_CHAR_HEADING(GetHandle(ped), heading);
+            NativePed p = GetNativePed(ped);
+            if (p != null)
+                p.Heading = heading;
         }
         public static void SetHealth(this IVPed ped, uint health)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_CHAR_HEALTH(GetHandle(ped), health);
+            if (TryGetExistingHandle(ped, out int handle))
+                SET_CHAR_HEALTH(handle, health);
         }
 
         public static void SetAsMissionChar(this IVPed ped)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            SET_CHAR_AS_MISSION_CHAR(GetHandle(ped));
+            GetNativePed(ped)?.BecomeMissionCharacter();
         }
         public static void MarkAsNoLongerNeeded(this IVPed ped)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            MARK_CHAR_AS_NO_LONGER_NEEDED(GetHandle(ped));
+            GetNativePed(ped)?.NoLongerNeeded();
         }
 
         public static void ActivateDrunkRagdoll(this IVPed ped, int ragdollTime)
         {
-            if (ped == null)
+            if (!TryGetExistingHandle(ped, out int handle))
                 return;
-            if (!Exists(ped))
-                return;
-
-            int handle = GetHandle(ped);
 
             if (IS_PED_RAGDOLL(handle))
                 return;
@@ -288,23 +202,12 @@ namespace CCL.GTAIV
 
         public static void LeaveGroup(this IVPed ped)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            REMOVE_CHAR_FROM_GROUP(GetHandle(ped));
+            GetNativePed(ped)?.LeaveGroup();
         }
 
         public static void Delete(this IVPed ped)
         {
-            if (ped == null)
-                return;
-            if (!Exists(ped))
-                return;
-
-            int handle = GetHandle(ped);
-            DELETE_CHAR(ref handle);
+            GetNativePed(ped)?.Delete();
         }
         #endregion
 
@@ -320,7 +223,11 @@ namespace CCL.GTAIV
             if (ped == null)
                 return 0;
 
-            return (int)IVPools.GetPedPool().GetIndex(ped.GetUIntPtr());
+            UIntPtr ptr = ped.GetUIntPtr();
+            if (ptr == UIntPtr.Zero)
+                return 0;
+
+            return (int)IVPools.GetPedPool().GetIndex(ptr);
         }
 
         /// <summary>
@@ -330,35 +237,23 @@ namespace CCL.GTAIV
         /// <returns>True if this <see cref="IVPed"/> exists. Otherwise, false.</returns>
         public static bool Exists(this IVPed ped)
         {
-            if (ped == null)
-                return false;
-
-            return DOES_CHAR_EXIST(GetHandle(ped));
+            return TryGetExistingHandle(ped, out _);
         }
 
         /// <summary>
         /// Converts this <see cref="IVPed"/> instance to a <see cref="NativePed"/> object.
         /// </summary>
-        /// <param name="ped">The <see cref="IVPed"/> instance to convert. Must not be <see langword="null"/>.</param>
-        /// <returns>A <see cref="NativePed"/> object representing the specified <see cref="IVPed"/> instance,  or <see langword="null"/> if the <paramref name="ped"/> is <see langword="null"/> or does not exist.</returns>
+        /// <param name="ped">The <see cref="IVPed"/> instance to convert.</param>
+        /// <returns>A <see cref="NativePed"/> object representing the specified <see cref="IVPed"/> instance, or <see langword="null"/> if the <paramref name="ped"/> is <see langword="null"/> or does not exist.</returns>
         public static NativePed GetNativePed(this IVPed ped)
         {
-            if (ped == null)
-                return null;
-            if (!Exists(ped))
-                return null;
-
-            return new NativePed(GetHandle(ped));
+            return TryGetExistingHandle(ped, out int handle) ? new NativePed(handle) : null;
         }
 
         public static bool IsRequiredForMission(this IVPed ped)
         {
-            if (ped == null)
-                return false;
-            if (!Exists(ped))
-                return false;
-
-            return IS_PED_A_MISSION_PED(GetHandle(ped));
+            NativePed p = GetNativePed(ped);
+            return p != null && p.IsRequiredForMission;
         }
 
         /// <summary>
@@ -368,19 +263,16 @@ namespace CCL.GTAIV
         /// <returns>If successful, the <see cref="Rectangle3D"/> of this <see cref="IVPed"/> is returned. Otherwise, <see cref="Rectangle3D.Empty()"/> is returned.</returns>
         public static Rectangle3D GetModelRect3D(this IVPed ped)
         {
-            if (ped == null)
-                return Rectangle3D.Empty();
-            if (!Exists(ped))
+            if (!TryGetExistingHandle(ped, out int handle))
                 return Rectangle3D.Empty();
 
-            int handle = GetHandle(ped);
             GET_CHAR_MODEL(handle, out uint pModel);
 
             if (pModel == 0)
                 return Rectangle3D.Empty();
 
             GET_MODEL_DIMENSIONS(pModel, out Vector3 min, out Vector3 max);
-            return new Rectangle3D(ped.Matrix.Pos, max);
+            return Rectangle3D.FromModelBounds(ped.Matrix.Pos, min, max);
         }
 
         /// <summary>
@@ -391,12 +283,7 @@ namespace CCL.GTAIV
         /// <returns>True if there are any chars in the area around this <see cref="IVPed"/>. Otherwise, false.</returns>
         public static bool AreAnyCharsNearChar(this IVPed ped, float radius)
         {
-            if (ped == null)
-                return false;
-            if (!Exists(ped))
-                return false;
-
-            return ARE_ANY_CHARS_NEAR_CHAR(GetHandle(ped), radius);
+            return TryGetExistingHandle(ped, out int handle) && ARE_ANY_CHARS_NEAR_CHAR(handle, radius);
         }
 
         /// <summary>
@@ -406,12 +293,8 @@ namespace CCL.GTAIV
         /// <returns>True if this <see cref="IVPed"/> is sitting in any vehicle. Otherwise, false.</returns>
         public static bool IsInVehicle(this IVPed ped)
         {
-            if (ped == null)
-                return false;
-            if (!Exists(ped))
-                return false;
-
-            return IS_CHAR_SITTING_IN_ANY_CAR(GetHandle(ped));
+            NativePed p = GetNativePed(ped);
+            return p != null && p.IsSittingInVehicle();
         }
 
         /// <summary>
@@ -421,12 +304,10 @@ namespace CCL.GTAIV
         /// <returns>The model of this <see cref="IVPed"/>.</returns>
         public static uint GetCharModel(this IVPed ped)
         {
-            if (ped == null)
-                return 0;
-            if (!Exists(ped))
+            if (!TryGetExistingHandle(ped, out int handle))
                 return 0;
 
-            GET_CHAR_MODEL(GetHandle(ped), out uint pModel);
+            GET_CHAR_MODEL(handle, out uint pModel);
             return pModel;
         }
 
@@ -437,12 +318,7 @@ namespace CCL.GTAIV
         /// <returns>One of the 3 items in the <see cref="PedGender"/> enum.</returns>
         public static PedGender GetCharGender(this IVPed ped)
         {
-            if (ped == null)
-                return PedGender.Unknown;
-            if (!Exists(ped))
-                return PedGender.Unknown;
-
-            return IS_CHAR_MALE(GetHandle(ped)) ? PedGender.Male : PedGender.Female;
+            return GetNativePed(ped)?.Gender ?? PedGender.Unknown;
         }
 
         /// <summary>
@@ -452,13 +328,7 @@ namespace CCL.GTAIV
         /// <returns>The <see cref="ePedType"/>. Warning: Can also return <see cref="ePedType.PED_TYPE_CIV_MALE"/> on error.</returns>
         public static ePedType GetPedType(this IVPed ped)
         {
-            if (ped == null)
-                return ePedType.PED_TYPE_CIV_MALE;
-            if (!Exists(ped))
-                return ePedType.PED_TYPE_CIV_MALE;
-
-            GET_PED_TYPE(GetHandle(ped), out uint type);
-            return (ePedType)type;
+            return GetNativePed(ped)?.PedType ?? ePedType.PED_TYPE_CIV_MALE;
         }
 
         /// <summary>
@@ -468,83 +338,46 @@ namespace CCL.GTAIV
         /// <returns>The height above ground value.</returns>
         public static float GetHeightAboveGround(this IVPed ped)
         {
-            if (ped == null)
-                return 0f;
-            if (!Exists(ped))
-                return 0f;
-
-            GET_CHAR_HEIGHT_ABOVE_GROUND(GetHandle(ped), out float val);
-            return val;
+            return GetNativePed(ped)?.HeightAboveGround ?? 0f;
         }
 
         public static float GetHeading(this IVPed ped)
         {
-            if (ped == null)
-                return 0f;
-            if (!Exists(ped))
-                return 0f;
-
-            GET_CHAR_HEADING(GetHandle(ped), out float val);
-            return val;
+            return GetNativePed(ped)?.Heading ?? 0f;
         }
         public static uint GetHealth(this IVPed ped)
         {
-            if (ped == null)
-                return 0;
-            if (!Exists(ped))
+            if (!TryGetExistingHandle(ped, out int handle))
                 return 0;
 
-            GET_CHAR_HEALTH(GetHandle(ped), out uint health);
+            GET_CHAR_HEALTH(handle, out uint health);
             return health;
         }
 
         public static float GetSpeed(this IVPed ped)
         {
-            if (ped == null)
-                return 0f;
-            if (!Exists(ped))
+            if (!TryGetExistingHandle(ped, out int handle))
                 return 0f;
 
-            GET_CHAR_SPEED(GetHandle(ped), out float speed);
+            GET_CHAR_SPEED(handle, out float speed);
             return speed;
         }
         public static Vector3 GetVelocity(this IVPed ped)
         {
-            if (ped == null)
-                return Vector3.Zero;
-            if (!Exists(ped))
-                return Vector3.Zero;
-
-            GET_CHAR_VELOCITY(GetHandle(ped), out float x, out float y, out float z);
-            return new Vector3(x, y, z);
+            return GetNativePed(ped)?.Velocity ?? Vector3.Zero;
         }
 
         public static NativeRoom GetCurrentRoom(this IVPed ped)
         {
-            if (ped == null)
-                return null;
-            if (!Exists(ped))
-                return null;
-
-            return NativeRoom.FromPed(ped);
+            return GetNativePed(ped)?.CurrentRoom;
         }
         public static PedAnimationController GetAnimationController(this IVPed ped)
         {
-            if (ped == null)
-                return PedAnimationController.Empty();
-            if (!Exists(ped))
-                return PedAnimationController.Empty();
-
-            return new PedAnimationController(ped);
+            return TryGetExistingHandle(ped, out int handle) ? new PedAnimationController(handle) : PedAnimationController.Empty();
         }
         public static PedTaskController GetTaskController(this IVPed ped)
         {
-            if (ped == null)
-                return PedTaskController.Empty();
-            if (!Exists(ped))
-                return PedTaskController.Empty();
-
-            return new PedTaskController(ped);
+            return TryGetExistingHandle(ped, out int handle) ? PedTaskController.FromHandle(handle) : PedTaskController.Empty();
         }
 
         /// <summary>
@@ -554,18 +387,11 @@ namespace CCL.GTAIV
         /// <returns>If successful, the attached <see cref="NativeBlip"/> is returned. Otherwise, <see langword="null"/>.</returns>
         public static NativeBlip AttachBlip(this IVPed ped)
         {
-            if (ped == null)
-                return null;
-            if (!Exists(ped))
-                return null;
-
-            return NativeBlip.AddBlip(ped);
+            return GetNativePed(ped)?.AttachBlip();
         }
 
         public static bool CanCharSeeChar(this IVPed source, int targetPed, float sourcePedViewDistance = 50f, float sourcePedFOV = 90f)
         {
-            if (source == null)
-                return false;
             if (targetPed <= 0)
                 return false;
             if (!Exists(source))
@@ -573,39 +399,32 @@ namespace CCL.GTAIV
             if (!DOES_CHAR_EXIST(targetPed))
                 return false;
 
-            // Get the position of the target ped
             GET_CHAR_COORDINATES(targetPed, out Vector3 targetPedPosition);
+            Vector3 sourcePos = source.Matrix.Pos;
 
-            Vector3 toTarget = targetPedPosition - source.Matrix.Pos;
-
-            // Check if within view distance
-            if (Vector3.Distance(source.Matrix.Pos, targetPedPosition) > sourcePedViewDistance)
-                return false;
-
-            // Normalize the vector to target
-            toTarget = Vector3.Normalize(toTarget);
-
-            // Calculate the angle between the forward direction and the direction to the target
-            float dotProduct = Vector3.Dot(Helper.HeadingToDirection(source.GetHeading()), toTarget);
-            float angleToTarget = (float)Math.Acos(dotProduct) * (180f / (float)Math.PI); // Convert to degrees
-
-            // Check if within field of view
-            if (angleToTarget > sourcePedFOV / 2f)
-                return false;
-
-            // Check if source ped has a clear line-of-sight to the target ped
-            return !IVWorld.ProcessLineOfSight(source.Matrix.Pos, targetPedPosition, out IVLineOfSightResults res, 1);
+            return InternalHelper.IsInViewCone(sourcePos, sourcePos, source.GetHeading(), targetPedPosition, sourcePedViewDistance, sourcePedFOV);
         }
         public static bool CanCharSeeChar(this IVPed source, IVPed targetPed, float sourcePedViewDistance = 50f, float sourcePedFOV = 90f)
         {
-            if (targetPed == null)
-                return false;
-            if (!targetPed.Exists())
+            if (!TryGetExistingHandle(targetPed, out int targetHandle))
                 return false;
 
-            return CanCharSeeChar(source, targetPed.GetHandle(), sourcePedViewDistance, sourcePedFOV);
+            return CanCharSeeChar(source, targetHandle, sourcePedViewDistance, sourcePedFOV);
         }
 
+        /// <summary>
+        /// The single null/existence guard used by every extension in this class.
+        /// </summary>
+        /// <returns><see langword="true"/> with the ped handle if <paramref name="ped"/> is not <see langword="null"/> and exists. Otherwise <see langword="false"/> and a handle of 0.</returns>
+        private static bool TryGetExistingHandle(IVPed ped, out int handle)
+        {
+            handle = GetHandle(ped);
+            if (handle != 0 && DOES_CHAR_EXIST(handle))
+                return true;
+
+            handle = 0;
+            return false;
+        }
         #endregion
     }
 }

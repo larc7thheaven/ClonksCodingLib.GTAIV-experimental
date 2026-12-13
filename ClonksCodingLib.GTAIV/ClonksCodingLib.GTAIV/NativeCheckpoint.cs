@@ -12,7 +12,7 @@ namespace CCL.GTAIV
     /// <summary>
     /// Gives you easy access to native functions that involve checkpoints.
     /// </summary>
-    public class NativeCheckpoint
+    public class NativeCheckpoint : IDisposable
     {
 
         #region Variables and Properties
@@ -99,12 +99,22 @@ namespace CCL.GTAIV
             parent.Tick += Parent_Tick;
         }
 
-        ~NativeCheckpoint()
-        {
-            if (parent != null)
-                parent.Tick -= Parent_Tick;
-        }
         #endregion
+
+        /// <summary>
+        /// Stops drawing this checkpoint and unsubscribes it from the script's Tick event.
+        /// <para>Call this when you no longer need the checkpoint: the Tick subscription keeps this object alive for as long as the script lives, so it is never released on its own.</para>
+        /// </summary>
+        public void Dispose()
+        {
+            Visible = false;
+
+            if (parent != null)
+            {
+                parent.Tick -= Parent_Tick;
+                parent = null;
+            }
+        }
 
         #region Methods
         /// <summary>
