@@ -65,7 +65,6 @@
     <Compile Include="Helper\ImGuiHelper.cs" />
     <Compile Include="Helper\InternalHelper.cs" />
     <Compile Include="Helper\LightHelper.cs" />
-    <Compile Include="Mods\ZMenuIV.cs" />
     <Compile Include="NativeBlip.cs" />
     <Compile Include="NativeCamera.cs" />
     <Compile Include="NativeCheckpoint.cs" />
