@@ -564,7 +564,7 @@ namespace CCL.GTAIV
                 IVWorld.Add(ped.GetUIntPtr(), false);
 
             // Gets the handle of the ped
-            int pedHandle = (int)IVPools.GetPedPool().GetIndex(ped.GetUIntPtr());
+            int pedHandle = ped.GetHandle();
 
             // Sets the ped as a mission ped
             if (setAsMissionPed)
@@ -608,7 +608,7 @@ namespace CCL.GTAIV
             IVWorld.Add(ped.GetUIntPtr(), false);
 
             // Gets the handle of the ped
-            int pedHandle = (int)IVPools.GetPedPool().GetIndex(ped.GetUIntPtr());
+            int pedHandle = ped.GetHandle();
 
             // Sets the ped as a mission ped
             if (setAsMissionPed)
@@ -647,7 +647,7 @@ namespace CCL.GTAIV
                 IVWorld.Add(ped.GetUIntPtr(), false);
 
             // Gets the handle of the ped
-            int pedHandle = (int)IVPools.GetPedPool().GetIndex(ped.GetUIntPtr());
+            int pedHandle = ped.GetHandle();
 
             // Sets the ped as a mission ped
             if (setAsMissionPed)
@@ -684,7 +684,7 @@ namespace CCL.GTAIV
             IVWorld.Add(ped.GetUIntPtr(), false);
 
             // Gets the handle of the ped
-            int pedHandle = (int)IVPools.GetPedPool().GetIndex(ped.GetUIntPtr());
+            int pedHandle = ped.GetHandle();
 
             // Sets the ped as a mission ped
             if (setAsMissionPed)
@@ -730,7 +730,7 @@ namespace CCL.GTAIV
             IVWorld.Add(veh.GetUIntPtr(), false);
 
             // Gets the handle of the vehicle
-            int vehHandle = (int)IVPools.GetVehiclePool().GetIndex(veh.GetUIntPtr());
+            int vehHandle = veh.GetHandle();
 
             // Sets the vehicle as a mission vehicle
             if (setAsMissionVehicle)
@@ -774,7 +774,7 @@ namespace CCL.GTAIV
             IVWorld.Add(veh.GetUIntPtr(), false);
 
             // Gets the handle of the vehicle
-            int vehHandle = (int)IVPools.GetVehiclePool().GetIndex(veh.GetUIntPtr());
+            int vehHandle = veh.GetHandle();
 
             // Sets the vehicle as a mission vehicle
             if (setAsMissionVehicle)
@@ -811,7 +811,7 @@ namespace CCL.GTAIV
             IVWorld.Add(veh.GetUIntPtr(), false);
 
             // Gets the handle of the vehicle
-            int vehHandle = (int)IVPools.GetVehiclePool().GetIndex(veh.GetUIntPtr());
+            int vehHandle = veh.GetHandle();
 
             // Sets the vehicle as a mission vehicle
             if (setAsMissionVehicle)
@@ -848,7 +848,7 @@ namespace CCL.GTAIV
             IVWorld.Add(veh.GetUIntPtr(), false);
 
             // Gets the handle of the vehicle
-            int vehHandle = (int)IVPools.GetVehiclePool().GetIndex(veh.GetUIntPtr());
+            int vehHandle = veh.GetHandle();
 
             // Sets the vehicle as a mission vehicle
             if (setAsMissionVehicle)

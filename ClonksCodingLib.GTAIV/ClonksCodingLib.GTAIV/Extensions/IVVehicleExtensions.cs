@@ -153,7 +153,11 @@ namespace CCL.GTAIV
             if (veh == null)
                 return 0;
             
-            return (int)IVPools.GetVehiclePool().GetIndex(veh.GetUIntPtr());
+            UIntPtr ptr = veh.GetUIntPtr();
+            if (ptr == UIntPtr.Zero)
+                return 0;
+
+            return (int)IVPools.GetVehiclePool().GetIndex(ptr);
         }
 
         /// <summary>

@@ -96,7 +96,11 @@ namespace CCL.GTAIV
             if (obj == null)
                 return 0;
 
-            return (int)IVPools.GetObjectPool().GetIndex(obj.GetUIntPtr());
+            UIntPtr ptr = obj.GetUIntPtr();
+            if (ptr == UIntPtr.Zero)
+                return 0;
+
+            return (int)IVPools.GetObjectPool().GetIndex(ptr);
         }
 
         /// <summary>

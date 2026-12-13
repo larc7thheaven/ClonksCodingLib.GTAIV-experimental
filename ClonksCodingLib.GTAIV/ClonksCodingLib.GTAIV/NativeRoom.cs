@@ -71,18 +71,7 @@ namespace CCL.GTAIV
             if (ped == null)
                 return null;
 
-            UIntPtr ptr = ped.GetUIntPtr();
-            if (ptr == UIntPtr.Zero)
-                return null;
-
-            int pedHandle = (int)IVPools.GetPedPool().GetIndex(ptr);
-            if (pedHandle == 0)
-                return null;
-
-            GET_KEY_FOR_CHAR_IN_ROOM(pedHandle, out uint room);
-            GET_INTERIOR_FROM_CHAR(pedHandle, out int interior);
-
-            return new NativeRoom((int)room, interior);
+            return FromPed(ped.GetHandle());
         }
         public static NativeRoom FromPed(int pedHandle)
         {
@@ -100,18 +89,7 @@ namespace CCL.GTAIV
             if (vehicle == null)
                 return null;
 
-            UIntPtr ptr = vehicle.GetUIntPtr();
-            if (ptr == UIntPtr.Zero)
-                return null;
-
-            int vehicleHandle = (int)IVPools.GetVehiclePool().GetIndex(ptr);
-            if (vehicleHandle == 0)
-                return null;
-
-            GET_KEY_FOR_CAR_IN_ROOM(vehicleHandle, out uint room);
-            GET_INTERIOR_FROM_CAR(vehicleHandle, out int interior);
-
-            return new NativeRoom((int)room, interior);
+            return FromVehicle(vehicle.GetHandle());
         }
         public static NativeRoom FromVehicle(int vehicleHandle)
         {
