@@ -520,6 +520,74 @@ namespace CCL.GTAIV
         }
         #endregion
 
+        #region Spawning pipeline
+        /// <summary>
+        /// Loads <paramref name="model"/> and returns its model index, or -1 if the game does not know the model.
+        /// </summary>
+        private static int LoadModelForSpawning(uint model)
+        {
+            // An unknown model would otherwise be passed to the factory with whatever index GetModelInfo leaves behind
+            if (!IS_MODEL_IN_CDIMAGE((int)model))
+                return -1;
+
+            IVModelInfo.GetModelInfo(model, out int index);
+            IVStreaming.ScriptRequestModel((int)model);
+            IVStreaming.LoadAllRequestedModels(false);
+            return index;
+        }
+
+        /// <summary>
+        /// The one ped spawn pipeline behind every SpawnPed overload: load the model, create the ped, optionally add it to the world and mark it as a mission ped.
+        /// </summary>
+        private static IVPed SpawnPedCore(uint model, Func<int, IVPed> create, bool addToWorld, bool setAsMissionPed, out int handle)
+        {
+            handle = 0;
+
+            int index = LoadModelForSpawning(model);
+            if (index < 0)
+                return null;
+
+            IVPed ped = create(index);
+            if (ped == null)
+                return null;
+
+            if (addToWorld)
+                IVWorld.Add(ped.GetUIntPtr(), false);
+
+            handle = ped.GetHandle();
+
+            if (setAsMissionPed)
+                SET_CHAR_AS_MISSION_CHAR(handle);
+
+            return ped;
+        }
+
+        /// <summary>
+        /// The one vehicle spawn pipeline behind every SpawnVehicle overload: load the model, create the vehicle, add it to the world and optionally mark it as a mission vehicle.
+        /// </summary>
+        private static IVVehicle SpawnVehicleCore(uint model, Func<int, IVVehicle> create, bool setAsMissionVehicle, out int handle)
+        {
+            handle = 0;
+
+            int index = LoadModelForSpawning(model);
+            if (index < 0)
+                return null;
+
+            IVVehicle veh = create(index);
+            if (veh == null)
+                return null;
+
+            IVWorld.Add(veh.GetUIntPtr(), false);
+
+            handle = veh.GetHandle();
+
+            if (setAsMissionVehicle)
+                SET_CAR_AS_MISSION_CAR(handle);
+
+            return veh;
+        }
+        #endregion
+
         #region Ped Spawning
         /// <summary>
         /// Creates a new ped with the given model name at the given position.
@@ -538,33 +606,7 @@ namespace CCL.GTAIV
                 return null;
             }
 
-            uint modelHash = RAGE.AtStringHash(modelName);
-            IVModelInfo.GetModelInfo(modelHash, out int index);
-            IVStreaming.ScriptRequestModel((int)modelHash);
-            IVStreaming.LoadAllRequestedModels(false);
-
-            // Creates the ped
-            IVPed ped = IVPedFactoryNY.ThePedFactory.CreatePed(IVControlledByInfo.LocalAIControl(), index, position, true, true);
-
-            if (ped == null)
-            {
-                handle = 0;
-                return null;
-            }
-
-            // Adds the ped to the world
-            if (addToWorld)
-                IVWorld.Add(ped.GetUIntPtr(), false);
-
-            // Gets the handle of the ped
-            int pedHandle = ped.GetHandle();
-
-            // Sets the ped as a mission ped
-            if (setAsMissionPed)
-                SET_CHAR_AS_MISSION_CHAR(pedHandle);
-
-            handle = pedHandle;
-            return ped;
+            return SpawnPed(RAGE.AtStringHash(modelName), position, out handle, addToWorld, setAsMissionPed);
         }
 
         /// <summary>
@@ -583,32 +625,7 @@ namespace CCL.GTAIV
                 return null;
             }
 
-            uint modelHash = RAGE.AtStringHash(modelName);
-            IVModelInfo.GetModelInfo(modelHash, out int index);
-            IVStreaming.ScriptRequestModel((int)modelHash);
-            IVStreaming.LoadAllRequestedModels(false);
-
-            // Creates a new ped
-            IVPed ped = IVPedFactoryNY.ThePedFactory.CreatePed(IVControlledByInfo.LocalAIControl(), index, position, true, true);
-
-            if (ped == null)
-            {
-                handle = 0;
-                return null;
-            }
-
-            // Adds the ped to the world
-            IVWorld.Add(ped.GetUIntPtr(), false);
-
-            // Gets the handle of the ped
-            int pedHandle = ped.GetHandle();
-
-            // Sets the ped as a mission ped
-            if (setAsMissionPed)
-                SET_CHAR_AS_MISSION_CHAR(pedHandle);
-
-            handle = pedHandle;
-            return ped;
+            return SpawnPed(RAGE.AtStringHash(modelName), position, out handle, setAsMissionPed);
         }
 
         /// <summary>
@@ -622,32 +639,7 @@ namespace CCL.GTAIV
         /// <returns>If successful, the newly created <see cref="IVPed"/> is returned. Otherwise, null.</returns>
         public static IVPed SpawnPed(uint model, IVMatrix position, out int handle, bool addToWorld = true, bool setAsMissionPed = false)
         {
-            IVModelInfo.GetModelInfo(model, out int index);
-            IVStreaming.ScriptRequestModel((int)model);
-            IVStreaming.LoadAllRequestedModels(false);
-
-            // Creates a new ped
-            IVPed ped = IVPedFactoryNY.ThePedFactory.CreatePed(IVControlledByInfo.LocalAIControl(), index, position, true, true);
-
-            if (ped == null)
-            {
-                handle = 0;
-                return null;
-            }
-
-            // Adds the ped to the world
-            if (addToWorld)
-                IVWorld.Add(ped.GetUIntPtr(), false);
-
-            // Gets the handle of the ped
-            int pedHandle = ped.GetHandle();
-
-            // Sets the ped as a mission ped
-            if (setAsMissionPed)
-                SET_CHAR_AS_MISSION_CHAR(pedHandle);
-
-            handle = pedHandle;
-            return ped;
+            return SpawnPedCore(model, i => IVPedFactoryNY.ThePedFactory.CreatePed(IVControlledByInfo.LocalAIControl(), i, position, true, true), addToWorld, setAsMissionPed, out handle);
         }
 
         /// <summary>
@@ -660,31 +652,7 @@ namespace CCL.GTAIV
         /// <returns>If successful, the newly created <see cref="IVPed"/> is returned. Otherwise, null.</returns>
         public static IVPed SpawnPed(uint model, Vector3 position, out int handle, bool setAsMissionPed = false)
         {
-            IVModelInfo.GetModelInfo(model, out int index);
-            IVStreaming.ScriptRequestModel((int)model);
-            IVStreaming.LoadAllRequestedModels(false);
-
-            // Creates a new ped
-            IVPed ped = IVPedFactoryNY.ThePedFactory.CreatePed(IVControlledByInfo.LocalAIControl(), index, position, true, true);
-
-            if (ped == null)
-            {
-                handle = 0;
-                return null;
-            }
-
-            // Adds the ped to the world
-            IVWorld.Add(ped.GetUIntPtr(), false);
-
-            // Gets the handle of the ped
-            int pedHandle = ped.GetHandle();
-
-            // Sets the ped as a mission ped
-            if (setAsMissionPed)
-                SET_CHAR_AS_MISSION_CHAR(pedHandle);
-
-            handle = pedHandle;
-            return ped;
+            return SpawnPedCore(model, i => IVPedFactoryNY.ThePedFactory.CreatePed(IVControlledByInfo.LocalAIControl(), i, position, true, true), true, setAsMissionPed, out handle);
         }
         #endregion
 
@@ -705,32 +673,7 @@ namespace CCL.GTAIV
                 return null;
             }
 
-            uint modelHash = RAGE.AtStringHash(modelName);
-            IVModelInfo.GetModelInfo(modelHash, out int index);
-            IVStreaming.ScriptRequestModel((int)modelHash);
-            IVStreaming.LoadAllRequestedModels(false);
-
-            // Creates a new vehicle
-            IVVehicle veh = IVVehicleFactoryNY.TheVehicleFactory.CreateVehicle(index, (int)eVehicleCreatedBy.RANDOM_VEHICLE, position, true);
-
-            if (veh == null)
-            {
-                handle = 0;
-                return null;
-            }
-
-            // Adds the vehicle to the world
-            IVWorld.Add(veh.GetUIntPtr(), false);
-
-            // Gets the handle of the vehicle
-            int vehHandle = veh.GetHandle();
-
-            // Sets the vehicle as a mission vehicle
-            if (setAsMissionVehicle)
-                SET_CAR_AS_MISSION_CAR(vehHandle);
-
-            handle = vehHandle;
-            return veh;
+            return SpawnVehicle(RAGE.AtStringHash(modelName), position, out handle, setAsMissionVehicle);
         }
 
         /// <summary>
@@ -749,32 +692,7 @@ namespace CCL.GTAIV
                 return null;
             }
 
-            uint modelHash = RAGE.AtStringHash(modelName);
-            IVModelInfo.GetModelInfo(modelHash, out int index);
-            IVStreaming.ScriptRequestModel((int)modelHash);
-            IVStreaming.LoadAllRequestedModels(false);
-
-            // Creates a new vehicle
-            IVVehicle veh = IVVehicleFactoryNY.TheVehicleFactory.CreateVehicle(index, (int)eVehicleCreatedBy.RANDOM_VEHICLE, position, true);
-
-            if (veh == null)
-            {
-                handle = 0;
-                return null;
-            }
-
-            // Adds the vehicle to the world
-            IVWorld.Add(veh.GetUIntPtr(), false);
-
-            // Gets the handle of the vehicle
-            int vehHandle = veh.GetHandle();
-
-            // Sets the vehicle as a mission vehicle
-            if (setAsMissionVehicle)
-                SET_CAR_AS_MISSION_CAR(vehHandle);
-
-            handle = vehHandle;
-            return veh;
+            return SpawnVehicle(RAGE.AtStringHash(modelName), position, out handle, setAsMissionVehicle);
         }
 
         /// <summary>
@@ -787,31 +705,7 @@ namespace CCL.GTAIV
         /// <returns>If successful, the newly created <see cref="IVVehicle"/> is returned. Otherwise, null.</returns>
         public static IVVehicle SpawnVehicle(uint model, IVMatrix position, out int handle, bool setAsMissionVehicle = false)
         {
-            IVModelInfo.GetModelInfo(model, out int index);
-            IVStreaming.ScriptRequestModel((int)model);
-            IVStreaming.LoadAllRequestedModels(false);
-
-            // Creates a new vehicle
-            IVVehicle veh = IVVehicleFactoryNY.TheVehicleFactory.CreateVehicle(index, (int)eVehicleCreatedBy.RANDOM_VEHICLE, position, true);
-
-            if (veh == null)
-            {
-                handle = 0;
-                return null;
-            }
-
-            // Adds the vehicle to the world
-            IVWorld.Add(veh.GetUIntPtr(), false);
-
-            // Gets the handle of the vehicle
-            int vehHandle = veh.GetHandle();
-
-            // Sets the vehicle as a mission vehicle
-            if (setAsMissionVehicle)
-                SET_CAR_AS_MISSION_CAR(vehHandle);
-
-            handle = vehHandle;
-            return veh;
+            return SpawnVehicleCore(model, i => IVVehicleFactoryNY.TheVehicleFactory.CreateVehicle(i, (int)eVehicleCreatedBy.RANDOM_VEHICLE, position, true), setAsMissionVehicle, out handle);
         }
 
         /// <summary>
@@ -824,31 +718,7 @@ namespace CCL.GTAIV
         /// <returns>If successful, the newly created <see cref="IVVehicle"/> is returned. Otherwise, null.</returns>
         public static IVVehicle SpawnVehicle(uint model, Vector3 position, out int handle, bool setAsMissionVehicle = false)
         {
-            IVModelInfo.GetModelInfo(model, out int index);
-            IVStreaming.ScriptRequestModel((int)model);
-            IVStreaming.LoadAllRequestedModels(false);
-
-            // Creates a new vehicle
-            IVVehicle veh = IVVehicleFactoryNY.TheVehicleFactory.CreateVehicle(index, (int)eVehicleCreatedBy.RANDOM_VEHICLE, position, true);
-
-            if (veh == null)
-            {
-                handle = 0;
-                return null;
-            }
-
-            // Adds the vehicle to the world
-            IVWorld.Add(veh.GetUIntPtr(), false);
-
-            // Gets the handle of the vehicle
-            int vehHandle = veh.GetHandle();
-
-            // Sets the vehicle as a mission vehicle
-            if (setAsMissionVehicle)
-                SET_CAR_AS_MISSION_CAR(vehHandle);
-
-            handle = vehHandle;
-            return veh;
+            return SpawnVehicleCore(model, i => IVVehicleFactoryNY.TheVehicleFactory.CreateVehicle(i, (int)eVehicleCreatedBy.RANDOM_VEHICLE, position, true), setAsMissionVehicle, out handle);
         }
         #endregion
 
